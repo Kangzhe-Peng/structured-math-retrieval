@@ -1,0 +1,274 @@
+{
+  "source_commit": "2832804f667934919b7760e78017409834996147",
+  "raw_manifest_sha256": "ecccfec4ee1ad4d0ba7fe042788e4a7c4ac3a8b4791e02bdbf17507a46376e97",
+  "extracted_files": [
+    {
+      "source": "src/math_tutor/db/engine.py",
+      "sha256": "53327a73a661fd3b6a42328d30cfc0d58d9c58c2a64096bff1116d9b4e730667",
+      "target": "src/structured_math_retrieval/db/engine.py"
+    },
+    {
+      "source": "src/math_tutor/db/repositories/base.py",
+      "sha256": "d727b9fed911113dc6394f1368ac9a363b2abd2eb21923731f7419e6aae8ae54",
+      "target": "src/structured_math_retrieval/db/repositories/base.py"
+    },
+    {
+      "source": "src/math_tutor/db/repositories/books.py",
+      "sha256": "c9242ed5d3c56e119ad10f8a4da9829b49450630dc27d78689eb99e2b70f1b35",
+      "target": "src/structured_math_retrieval/db/repositories/books.py"
+    },
+    {
+      "source": "src/math_tutor/db/repositories/chapters.py",
+      "sha256": "19f2521a8f976e9364b83ed4161dc78e6d1536395da15e12fc4d752396bbd6ef",
+      "target": "src/structured_math_retrieval/db/repositories/chapters.py"
+    },
+    {
+      "source": "src/math_tutor/db/repositories/corrections.py",
+      "sha256": "a28911e70658b9f8e28891925c1e83413849257a3dd29629eb092d0416ec6426",
+      "target": "src/structured_math_retrieval/db/repositories/corrections.py"
+    },
+    {
+      "source": "src/math_tutor/db/repositories/document_blocks.py",
+      "sha256": "104ccd7689ce03449497ee6dd7a392d18efd1271369bb3dea555ba83f15977db",
+      "target": "src/structured_math_retrieval/db/repositories/document_blocks.py"
+    },
+    {
+      "source": "src/math_tutor/db/repositories/embeddings.py",
+      "sha256": "d4ca929eedfaa7a5715cffe2be7a53729d32248ba7ed2252ec63700dcae701b9",
+      "target": "src/structured_math_retrieval/db/repositories/embeddings.py"
+    },
+    {
+      "source": "src/math_tutor/db/repositories/math_terms.py",
+      "sha256": "f23458d0432eab52cec1aec2b46752e30f3b2df4dacc954800542ee853c04457",
+      "target": "src/structured_math_retrieval/db/repositories/math_terms.py"
+    },
+    {
+      "source": "src/math_tutor/db/repositories/parse_manifests.py",
+      "sha256": "6844243c6ba60edffca2a3f0f5ef5e2c581bb25c6c8a14f8e7d33cfb0ac9f59a",
+      "target": "src/structured_math_retrieval/db/repositories/parse_manifests.py"
+    },
+    {
+      "source": "src/math_tutor/db/repositories/search.py",
+      "sha256": "f1d63db00a9bfc4b973d54500d3f9668a0b2abbc4f01f14c2f4d725c407f2cbf",
+      "target": "src/structured_math_retrieval/db/repositories/search.py"
+    },
+    {
+      "source": "src/math_tutor/db/repositories/textbook_v2.py",
+      "sha256": "05d04fedd374c49a41fcabb033e92a9499305f529cc2fda6f1185e317568f73f",
+      "target": "src/structured_math_retrieval/db/repositories/textbook_v2.py"
+    },
+    {
+      "source": "src/math_tutor/exceptions.py",
+      "sha256": "95fe9eeff53c5bc21ee8bdcb2ef6e766d5e33728433a438538b499027f48cd98",
+      "target": "src/structured_math_retrieval/exceptions.py"
+    },
+    {
+      "source": "src/math_tutor/llm/retry.py",
+      "sha256": "8fe83a368edc7ca540938233af2767e662256f4c8f688e2f1380382d978de370",
+      "target": "src/structured_math_retrieval/llm/retry.py"
+    },
+    {
+      "source": "src/math_tutor/models/document.py",
+      "sha256": "053b4c1da2f8d4f9e8daa0bcaa564051132f10a260d18a98e2d15fb19ea4612b",
+      "target": "src/structured_math_retrieval/models/document.py"
+    },
+    {
+      "source": "src/math_tutor/providers/base.py",
+      "sha256": "c814467236550dfc1b9051e614d6afd72a7de0fdbbf66b90e37ad90a023927b3",
+      "target": "src/structured_math_retrieval/providers/base.py"
+    },
+    {
+      "source": "src/math_tutor/providers/errors.py",
+      "sha256": "4941ece83e945c244ab5b85bf38d19879716096dfb5ade0c1524f060a48490c0",
+      "target": "src/structured_math_retrieval/providers/errors.py"
+    },
+    {
+      "source": "src/math_tutor/providers/embedding/client.py",
+      "sha256": "7ee7acd6b05d021661c60d0f8e4a15472cb2cc9a96e9738dbf780d4162179f5d",
+      "target": "src/structured_math_retrieval/providers/embedding/client.py"
+    },
+    {
+      "source": "src/math_tutor/providers/embedding/errors.py",
+      "sha256": "9673cbae6a7cf006e56065cbc7d79c279acfe42fb1cce0e9f6a519ab926a1bb9",
+      "target": "src/structured_math_retrieval/providers/embedding/errors.py"
+    },
+    {
+      "source": "src/math_tutor/providers/reranking/client.py",
+      "sha256": "e6a1a54c20c40d9853c1251b252f1c3fd911e700eab84ee8171ee17e445f742a",
+      "target": "src/structured_math_retrieval/providers/reranking/client.py"
+    },
+    {
+      "source": "src/math_tutor/retrieval/chunks.py",
+      "sha256": "87541f941c4ccfce525d2eea1d309f268f54281eb8b79c32d2d9d33ba011cf00",
+      "target": "src/structured_math_retrieval/retrieval/chunks.py"
+    },
+    {
+      "source": "src/math_tutor/retrieval/label_parser.py",
+      "sha256": "96252ed38e88a6cd33a784d4de1a6d8c1c64fa757cdac8afe9e0471b782b653a",
+      "target": "src/structured_math_retrieval/retrieval/label_parser.py"
+    },
+    {
+      "source": "src/math_tutor/retrieval/normalization.py",
+      "sha256": "1c5db844fce7aba7fdd1bb62767d0bfe4c0fb463470c4d8e424784dea9d66dfb",
+      "target": "src/structured_math_retrieval/retrieval/normalization.py"
+    },
+    {
+      "source": "src/math_tutor/services/book_service.py",
+      "sha256": "696b67ba5d9b92ba091d63fd8d47a12ebe86d9a765ded0574b53cabe9ff81d0f",
+      "target": "src/structured_math_retrieval/services/book_service.py"
+    },
+    {
+      "source": "src/math_tutor/services/embedding_index_service.py",
+      "sha256": "93d9c0e47fe309905a50c46091c391119943a38e63d5d2b80e69f1ed4b0e1f8b",
+      "target": "src/structured_math_retrieval/services/embedding_index_service.py"
+    },
+    {
+      "source": "src/math_tutor/ingestion/base.py",
+      "sha256": "bd1f947587e51db675b0f52824bd3a391adba609ec2a43ebc6d9c03cee973e95",
+      "target": "src/structured_math_retrieval/ingestion/base.py"
+    },
+    {
+      "source": "src/math_tutor/ingestion/corrections.py",
+      "sha256": "319f5bd74735e68be782eb261fa9a72dd7f70f919b0d8b6fa22fc5bf136489ec",
+      "target": "src/structured_math_retrieval/ingestion/corrections.py"
+    },
+    {
+      "source": "src/math_tutor/ingestion/errors.py",
+      "sha256": "2d751f09f875f014b422473e4350024d3f472ddde5b2a2682d8d9960053c273a",
+      "target": "src/structured_math_retrieval/ingestion/errors.py"
+    },
+    {
+      "source": "src/math_tutor/ingestion/language.py",
+      "sha256": "bbca8fbf14a67e36734a97a4090b0d4f6c5b48768553cd7d1d1ed4feaa057972",
+      "target": "src/structured_math_retrieval/ingestion/language.py"
+    },
+    {
+      "source": "src/math_tutor/ingestion/mineru_adapter.py",
+      "sha256": "def4ac568449142c37e9defd61c03fd815f66deedba3d0f44b044a2e6c049a90",
+      "target": "src/structured_math_retrieval/ingestion/mineru_adapter.py"
+    },
+    {
+      "source": "src/math_tutor/ingestion/normalize.py",
+      "sha256": "01bd89188a2129535f742b5af44126a85865295b8a726a7ea4305067ee014c97",
+      "target": "src/structured_math_retrieval/ingestion/normalize.py"
+    },
+    {
+      "source": "src/math_tutor/ingestion/pdf_text_adapter.py",
+      "sha256": "1903a89f6320384bf36c0d749a29cfc15b19b3d403537fe8e767e7374fc029c9",
+      "target": "src/structured_math_retrieval/ingestion/pdf_text_adapter.py"
+    },
+    {
+      "source": "src/math_tutor/ingestion/structure.py",
+      "sha256": "0d403dcb8a1d1d553d090304b5c246525d0cc33444a401fdba5ed8b81d5f9572",
+      "target": "src/structured_math_retrieval/ingestion/structure.py"
+    },
+    {
+      "source": "src/math_tutor/ingestion/term_dictionary.py",
+      "sha256": "9dafa2d609d5e0b8e6b9750788db19ad6a1bcf5475357a9b2e72c32443ad8fe4",
+      "target": "src/structured_math_retrieval/ingestion/term_dictionary.py"
+    },
+    {
+      "source": "src/math_tutor/textbook_search/eval_runner.py",
+      "sha256": "77fedb071a121c38ef159bf32023509e07d0ad6e0716d51ea88fcc23777b5421",
+      "target": "src/structured_math_retrieval/textbook_search/eval_runner.py"
+    },
+    {
+      "source": "src/math_tutor/textbook_search/evaluation.py",
+      "sha256": "f831529721b2ff6fb968a8668827541968b4922df8987f1f564faa97c467ff2e",
+      "target": "src/structured_math_retrieval/textbook_search/evaluation.py"
+    },
+    {
+      "source": "src/math_tutor/textbook_search/evaluation_authoring.py",
+      "sha256": "ad6eec9a3d26cb8b8e9ddce23617e44afd3ae6f636382ef12c9f74992cab5300",
+      "target": "src/structured_math_retrieval/textbook_search/evaluation_authoring.py"
+    },
+    {
+      "source": "src/math_tutor/textbook_search/hydrator.py",
+      "sha256": "7167da167bf8529f218945338ff859d7092f4b2456090a82a6e2ec1b12d18629",
+      "target": "src/structured_math_retrieval/textbook_search/hydrator.py"
+    },
+    {
+      "source": "src/math_tutor/textbook_search/models.py",
+      "sha256": "6e06f5f40617558f43a5d2b196883260aa16ed7e5ded75c9ee01a57f938711c8",
+      "target": "src/structured_math_retrieval/textbook_search/models.py"
+    },
+    {
+      "source": "src/math_tutor/textbook_search/object_registry.py",
+      "sha256": "02b03c8bdc6821f9e673a953679b7f676862b653ee4b62431c05283a5cc3454d",
+      "target": "src/structured_math_retrieval/textbook_search/object_registry.py"
+    },
+    {
+      "source": "src/math_tutor/textbook_search/policy.py",
+      "sha256": "0b816d7f7630317b1fdc2e3d44ff926f273c195057cef915df916f3090fd3a0e",
+      "target": "src/structured_math_retrieval/textbook_search/policy.py"
+    },
+    {
+      "source": "src/math_tutor/textbook_search/query_planner.py",
+      "sha256": "aedc71c00f6f6f7bf147360598eb839714ae46f4d0e5916edd36e94b55610fd7",
+      "target": "src/structured_math_retrieval/textbook_search/query_planner.py"
+    },
+    {
+      "source": "src/math_tutor/textbook_search/ranker.py",
+      "sha256": "23c9b6612bbe3a08a4196e659b4d5b839493430170a27e4737352dc6ba14a9bd",
+      "target": "src/structured_math_retrieval/textbook_search/ranker.py"
+    },
+    {
+      "source": "src/math_tutor/textbook_search/relations.py",
+      "sha256": "196ce11a80cd1c6cb93794adb70d7bd5ac10e0363069baf27cd2444dacb2de00",
+      "target": "src/structured_math_retrieval/textbook_search/relations.py"
+    },
+    {
+      "source": "src/math_tutor/textbook_search/service.py",
+      "sha256": "a926d0d84abe221b875cdabe5c4545913f9106f723502d7d3a75b88a31f66e2e",
+      "target": "src/structured_math_retrieval/textbook_search/service.py"
+    }
+  ],
+  "schema_classes": [
+    "Base",
+    "Book",
+    "Chapter",
+    "DocumentBlock",
+    "DocumentEmbedding",
+    "MathTerm",
+    "MathTermExtractionRun",
+    "QueryEmbeddingCache",
+    "RetrievalCandidateTrace",
+    "RetrievalEvaluationCase",
+    "RetrievalEvaluationDataset",
+    "RetrievalEvaluationRun",
+    "Section",
+    "StructureCorrection",
+    "TermQualityReport",
+    "TextbookIndexManifest",
+    "TextbookObject",
+    "TextbookObjectEvent",
+    "TextbookObjectRelation",
+    "TextbookParseManifest"
+  ],
+  "excluded": [
+    "Tutor",
+    "learner state persistence",
+    "Streamlit",
+    "LangGraph",
+    "Codex subscription/auth",
+    "personal conversation/session tables"
+  ],
+  "unchanged_core_source_normalization": "UTF-8/LF, package namespace rewrite and formatting; no intentional scoring changes for the frozen v3 profile.",
+  "intentional_extraction_changes": [
+    "Headless async composition root; stateless focus projection; retrieval-only SQLAlchemy schema",
+    "Embedding instruction moved verbatim out of Tutor prompts",
+    "Explicit deterministic lexical profile (not the historical AI+FTS baseline)",
+    "Content-addressed parsed-directory imports instead of empty unique hashes",
+    "Supported PyMuPDF module alias and explicit typed page iteration",
+    "Corpus/gold/config/code preregistration gates for future independent evaluation",
+    "Historical orphan sections preserved separately; no fake parent chapters"
+  ],
+  "retrieval_instruction_origin": {
+    "source": "src/math_tutor/tutor_v2/prompts.py",
+    "symbols": [
+      "RETRIEVAL_INSTRUCTION",
+      "prepare_retrieval_query"
+    ],
+    "target": "src/structured_math_retrieval/retrieval/query.py"
+  }
+}

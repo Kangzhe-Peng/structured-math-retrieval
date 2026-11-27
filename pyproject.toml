@@ -1,0 +1,53 @@
+[project]
+name = "structured-math-retrieval"
+version = "0.1.0"
+description = "Structure-aware mathematical retrieval and auditable CLI evaluation"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["openai>=1.60,<3", "pydantic>=2.10,<3", "pydantic-settings>=2.6,<3", "sqlalchemy[asyncio]>=2.0.36,<3", "aiosqlite>=0.20", "numpy>=2,<3", "httpx>=0.28,<1", "PyYAML>=6,<7", "pymupdf>=1.25,<2"]
+
+[project.scripts]
+smr = "structured_math_retrieval.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.9", "mypy>=1.14", "types-PyYAML>=6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/structured_math_retrieval"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "SIM201"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+files = ["src"]
+check_untyped_defs = true
+no_implicit_optional = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["pymupdf"]
+ignore_missing_imports = true
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "config", "examples", "docs", "provenance", "scripts", "README.md", "pyproject.toml", "uv.lock", ".python-version", ".env.example", "AGENTS.md"]
+exclude = ["data", "outputs", ".env", ".venv", "tmp"]

@@ -1,0 +1,8 @@
+data_dir: data
+network_mode: online
+selector_mode: live
+retrieval_profile: v3
+embedding_model: Qwen/Qwen3-Embedding-8B
+embedding_dimensions: 4096
+reranker_model: Qwen/Qwen3-Reranker-8B
+reranker_timeout: 3.0

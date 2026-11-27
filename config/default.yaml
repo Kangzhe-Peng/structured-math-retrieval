@@ -1,0 +1,14 @@
+# Credentials belong in .env. Paths are relative to the project, not this config directory.
+data_dir: data
+network_mode: offline
+selector_mode: "off"
+retrieval_profile: v3
+object_type_constraints: true
+embedding_model: Qwen/Qwen3-Embedding-8B
+embedding_dimensions: 4096
+embedding_batch_size: 8
+reranker_model: Qwen/Qwen3-Reranker-8B
+reranker_timeout: 3.0
+textbook_parser_backend: mineru
+mineru_python: .mineru/Scripts/python.exe
+mineru_model_dir: .mineru/models

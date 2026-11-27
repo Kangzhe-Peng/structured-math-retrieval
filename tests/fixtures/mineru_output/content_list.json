@@ -1,0 +1,12 @@
+[
+  {"type": "text", "text": "Chapter 1 Introduction", "page_idx": 0},
+  {"type": "text", "text": "1.1 Basics", "page_idx": 0},
+  {"type": "text", "text": "Definition 1.1. A thing is an object.", "page_idx": 0},
+  {"type": "text", "text": "Theorem 1.2. Every thing is nice.", "page_idx": 1},
+  {"type": "text", "text": "Proof. By definition.", "page_idx": 1},
+  {"type": "text", "text": "1.2 Examples", "page_idx": 1},
+  {"type": "text", "text": "Example 1.1. A nice thing.", "page_idx": 2},
+  {"type": "text", "text": "Exercises", "page_idx": 2},
+  {"type": "text", "text": "1. Prove that things are nice.", "page_idx": 2},
+  {"type": "text", "text": "2. Give an example.", "page_idx": 2}
+]

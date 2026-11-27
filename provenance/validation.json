@@ -1,0 +1,118 @@
+{
+  "schema_version": "smr-build-validation-1",
+  "validated_at_utc": "2026-11-27T16:00:03.346954+00:00",
+  "source_code_sha256": "57fedd64bce4123b67c3bfd3ea629edae500214fa9264d9497bb69af7a73b891",
+  "lockfile_sha256": "bcb5e0ee408293825b2e31770ad45d916139dd728a61aba129ab0ecffcd75c0d",
+  "quality": {
+    "pytest_passed": 102,
+    "ruff": "passed",
+    "mypy_source_files": 71,
+    "mypy": "passed"
+  },
+  "corpus": {
+    "books": 3,
+    "document_blocks": 16392,
+    "embedding_chunks": 16420,
+    "active_objects": 2112,
+    "hashes_verified": true
+  },
+  "replay": {
+    "schema_version": "smr-migration-equivalence-1",
+    "case_count": 54,
+    "matched_cases": 54,
+    "metrics_matches": 54,
+    "candidate_order_matches": 54,
+    "selected_order_matches": 54,
+    "mismatches": [],
+    "remote_api_calls": 0,
+    "independent_validation": false,
+    "pipeline": {
+      "v3_recorded_selector": {
+        "candidate_recall": 1.0,
+        "top1_gold_accuracy": 0.8888888888888888,
+        "top2_gold_accuracy": 0.9444444444444444,
+        "primary_precision": 0.8796296296296297,
+        "primary_recall": 0.8888888888888888,
+        "primary_f1": 0.8827160493827161,
+        "ndcg_at_5": 0.9424590603835995,
+        "forbidden_rate": 0.0,
+        "status_correct": 1.0,
+        "within_budget": 1.0,
+        "duplicate_primary_rate": 0.0,
+        "context_precision": 0.8796296296296297
+      },
+      "v3_no_selector": {
+        "candidate_recall": 1.0,
+        "top1_gold_accuracy": 0.8518518518518519,
+        "top2_gold_accuracy": 0.9074074074074074,
+        "primary_precision": 0.8425925925925926,
+        "primary_recall": 0.8518518518518519,
+        "primary_f1": 0.845679012345679,
+        "ndcg_at_5": 0.9054220233465624,
+        "forbidden_rate": 0.0,
+        "status_correct": 1.0,
+        "within_budget": 1.0,
+        "duplicate_primary_rate": 0.0,
+        "context_precision": 0.8425925925925926
+      },
+      "v3_no_types_no_selector": {
+        "candidate_recall": 1.0,
+        "top1_gold_accuracy": 0.7777777777777778,
+        "top2_gold_accuracy": 0.8703703703703703,
+        "primary_precision": 0.7685185185185185,
+        "primary_recall": 0.7777777777777778,
+        "primary_f1": 0.7716049382716049,
+        "ndcg_at_5": 0.8639749771825423,
+        "forbidden_rate": 0.0,
+        "status_correct": 1.0,
+        "within_budget": 1.0,
+        "duplicate_primary_rate": 0.0,
+        "context_precision": 0.7685185185185185
+      }
+    },
+    "protocol_sha256": "d6797d95c97cdeca8160e9ee9ee45fc5cb0b6114b847edfd56ec39f926514cfe",
+    "code_sha256": "57fedd64bce4123b67c3bfd3ea629edae500214fa9264d9497bb69af7a73b891"
+  },
+  "standalone": {
+    "legacy_file_or_import_attempts": 0,
+    "math_tutor_available": false,
+    "streamlit_available": false,
+    "langgraph_available": false,
+    "source_code_sha256": "57fedd64bce4123b67c3bfd3ea629edae500214fa9264d9497bb69af7a73b891",
+    "matched_cases": 54,
+    "remote_api_calls": 0,
+    "scope": "Python audit events and import availability in this run; not an OS security sandbox."
+  },
+  "independent_datasets": [
+    {
+      "id": "38303d4b91364e9c8f0fa994715aacb3",
+      "name": "textbook-v3.0-sealed-authoring-40",
+      "split": "sealed",
+      "status": "draft",
+      "cases": 40,
+      "approved": 0,
+      "runs": 0
+    },
+    {
+      "id": "476d2756621b4cc7af7e0f4081617a92",
+      "name": "textbook-v3.0-hard-negative-authoring-20",
+      "split": "sealed",
+      "status": "draft",
+      "cases": 20,
+      "approved": 0,
+      "runs": 0
+    }
+  ],
+  "independent_validation_completed": false,
+  "cli_smoke": {
+    "parsed_ingestion": "passed",
+    "duplicate_ingestion": "passed",
+    "offline_lexical_search": "passed",
+    "direct_source_evidence": "passed"
+  },
+  "privacy": {
+    "env_file_copied": false,
+    "full_corpus_tracked": false,
+    "databases_are_local_only": true
+  }
+}

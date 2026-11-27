@@ -1,0 +1,47 @@
+{
+  "scope": "Non-import AST; excludes import namespace paths and formatting only",
+  "checks": [
+    {
+      "module": "textbook_search/ranker.py",
+      "non_import_ast_equal": true,
+      "source_ast_sha256": "ae4cdd2a85b8ba851cd46db6e7400719a17c0f5a546e9ae1237cd1a6ce28f748",
+      "target_ast_sha256": "ae4cdd2a85b8ba851cd46db6e7400719a17c0f5a546e9ae1237cd1a6ce28f748"
+    },
+    {
+      "module": "textbook_search/query_planner.py",
+      "non_import_ast_equal": true,
+      "source_ast_sha256": "013481ad2b04a283d8a982421b6761681320910d5e0a1f2f4845bcff37dafae9",
+      "target_ast_sha256": "013481ad2b04a283d8a982421b6761681320910d5e0a1f2f4845bcff37dafae9"
+    },
+    {
+      "module": "textbook_search/hydrator.py",
+      "non_import_ast_equal": true,
+      "source_ast_sha256": "294f6c8637d0e2c74a274ea2edce148acf01637a68a2665b25ab7c6db49c29ae",
+      "target_ast_sha256": "294f6c8637d0e2c74a274ea2edce148acf01637a68a2665b25ab7c6db49c29ae"
+    },
+    {
+      "module": "textbook_search/object_registry.py",
+      "non_import_ast_equal": true,
+      "source_ast_sha256": "b0e492bebbddcf68c9cb0e7ffe7304b5bf88b93e7cb451ddf9b9dfb9d9e56926",
+      "target_ast_sha256": "b0e492bebbddcf68c9cb0e7ffe7304b5bf88b93e7cb451ddf9b9dfb9d9e56926"
+    },
+    {
+      "module": "textbook_search/policy.py",
+      "non_import_ast_equal": true,
+      "source_ast_sha256": "38445d6c5651bc8687b9621d0535e99659af1fece1b02a4d6f6783a5be7b0bd2",
+      "target_ast_sha256": "38445d6c5651bc8687b9621d0535e99659af1fece1b02a4d6f6783a5be7b0bd2"
+    },
+    {
+      "module": "services/embedding_index_service.py",
+      "non_import_ast_equal": true,
+      "source_ast_sha256": "465a2c20ac76484737f609ec381ef3387f55bf64963b29ed744ac0eb88216d6c",
+      "target_ast_sha256": "465a2c20ac76484737f609ec381ef3387f55bf64963b29ed744ac0eb88216d6c"
+    },
+    {
+      "module": "retrieval/chunks.py",
+      "non_import_ast_equal": true,
+      "source_ast_sha256": "fed95f15124d7e9b65227d24882a8be92490fb6b2eaf27a5122c44a698fcafb7",
+      "target_ast_sha256": "fed95f15124d7e9b65227d24882a8be92490fb6b2eaf27a5122c44a698fcafb7"
+    }
+  ]
+}

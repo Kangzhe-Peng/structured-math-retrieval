@@ -1,0 +1,36 @@
+[
+  [
+    {
+      "type": "title",
+      "bbox": [10, 10, 500, 40],
+      "content": {
+        "level": 1,
+        "title_content": [{"type": "text", "content": "Chapter 1 Sets"}]
+      }
+    },
+    {
+      "type": "paragraph",
+      "bbox": [10, 50, 500, 110],
+      "content": {
+        "paragraph_content": [
+          {"type": "text", "content": "Proposition 0.1. For all sets "},
+          {"type": "equation_inline", "content": "(\\bigcup_{a\\in I}E_a)^c=\\bigcap_{a\\in I}E_a^c"}
+        ]
+      }
+    },
+    {
+      "type": "equation_interline",
+      "bbox": [20, 120, 480, 160],
+      "content": {"math_content": "A\\triangle B=(A\\setminus B)\\cup(B\\setminus A)", "math_type": "latex"}
+    },
+    {
+      "type": "list",
+      "content": {
+        "list_items": [
+          {"item_type": "text", "item_content": [{"type": "text", "content": "Definition 0.2. A product is an ordered pair."}]},
+          {"item_type": "text", "item_content": [{"type": "text", "content": "Example 0.3. The unit square is a product."}]}
+        ]
+      }
+    }
+  ]
+]
