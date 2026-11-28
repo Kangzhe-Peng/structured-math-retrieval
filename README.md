@@ -159,3 +159,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check.ps1
 
 不包含 Streamlit 服务，因此没有 Web 部署步骤。原项目与封存不因本项目构建而被修改。
 第三方运行库文档：Pydantic Settings、PyYAML、SQLAlchemy asyncio、uv；依赖版本以 `uv.lock` 为准。
+
+## 作者与版权
+
+- 作者：**Kangzhe Peng**。
+- 版权：**Copyright (c) 2026 Kangzhe Peng**。
+- GitHub 主页：[Kangzhe-Peng](https://github.com/Kangzhe-Peng)。
+
+本项目尚未指定开源许可证；详见 [COPYRIGHT](COPYRIGHT)。
+第三方材料的作者、版权与许可声明保持不变。
