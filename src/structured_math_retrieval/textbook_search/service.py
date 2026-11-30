@@ -995,19 +995,14 @@ class TextbookSearchService:
 
                 continue
 
-            heading_fit = _cross_language_heading_fit(request.user_message, candidate)
-
-            adjusted_relevance = min(1.0, relevance + 0.25 * heading_fit)
-
             updated.append(
                 candidate.model_copy(
                     update={
-                        "score": 100.0 * adjusted_relevance,
+                        "score": 100.0 * max(0.0, min(1.0, relevance)),
                         "reranker": "qwen3_cross_language_final_selector",
                         "feature_scores": {
                             **candidate.feature_scores,
                             "dedicated_reranker_relevance": relevance,
-                            "cross_language_heading_fit": heading_fit,
                             "deterministic_score_before_final_selector": candidate.score,
                         },
                         "reasons": [*candidate.reasons, "dedicated_reranker:cross_language_ambiguity"],
@@ -1360,41 +1355,12 @@ def _needs_llm_rerank(candidates: list[SourceCandidate]) -> bool:
 
 def _needs_dedicated_rerank(candidates: list[SourceCandidate], request: TextbookSearchRequest) -> bool:
 
-    if len(candidates) < 2 or request.user_language == request.book_language:
-        return False
-
-    if request.user_language not in {"zh", "en", "mixed"} or request.book_language not in {"zh", "en"}:
+    if len(candidates) < 2:
         return False
 
     top, runner_up = candidates[:2]
 
     return top.score >= 60.0 and top.score - runner_up.score < 0.50
-
-
-_CROSS_LANGUAGE_SECTION_TERMS = (
-    ("紧扩张", "compact extension"),
-    ("紧致扩张", "compact extension"),
-    ("相对弱混合", "relatively weak-mixing"),
-    ("弱混合扩张", "weak-mixing extension"),
-    ("等分布", "equidistribution"),
-    ("均匀分布", "equidistribution"),
-    ("唯一遍历", "unique ergodicity"),
-    ("遍历分解", "ergodic decomposition"),
-)
-
-
-def _cross_language_heading_fit(query: str, candidate: SourceCandidate) -> float:
-
-    query_text = query.casefold()
-
-    heading_text = " ".join([candidate.label or "", *candidate.heading_path]).casefold()
-
-    matched = sum(
-        (zh in query_text and en in heading_text) or (en in query_text and zh in heading_text)
-        for zh, en in _CROSS_LANGUAGE_SECTION_TERMS
-    )
-
-    return min(1.0, float(matched))
 
 
 def _event_row(

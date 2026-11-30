@@ -1,3 +1,8 @@
+from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+
+from structured_math_retrieval.providers.reranking import RerankResult, RerankScore
 from structured_math_retrieval.textbook_search.eval_runner import mcnemar_exact
 from structured_math_retrieval.textbook_search.hydrator import _proof_skeleton
 from structured_math_retrieval.textbook_search.models import (
@@ -14,7 +19,7 @@ from structured_math_retrieval.textbook_search.ranker import (
     rerank_candidates_v3,
     select_primary_v3,
 )
-from structured_math_retrieval.textbook_search.service import _cross_language_heading_fit, _needs_dedicated_rerank
+from structured_math_retrieval.textbook_search.service import TextbookSearchService, _needs_dedicated_rerank
 
 
 def _request(message: str):
@@ -248,7 +253,7 @@ def test_listwise_schema_normalizes_bounded_alternative_shapes_and_levels() -> N
     assert categorical.items[0].conflict_risk == 0.0
 
 
-def test_dedicated_reranker_only_triggers_on_close_cross_language_pair() -> None:
+def test_dedicated_reranker_requires_close_high_score_pair() -> None:
     request = _request("哪条结论说明这个性质？").model_copy(update={"book_language": "en"})
     close = [
         SourceCandidate(source_id="a", object_id="a", source_type=SourceType.SEMANTIC, score=70.0),
@@ -260,13 +265,61 @@ def test_dedicated_reranker_only_triggers_on_close_cross_language_pair() -> None
     assert _needs_dedicated_rerank(separated, request) is False
 
 
-def test_cross_language_heading_fit_uses_general_math_term_mapping() -> None:
-    candidate = SourceCandidate(
-        source_id="compact-extension",
-        object_id="compact-extension",
-        source_type=SourceType.SEMANTIC,
-        heading_path=["Chapter 7", "SZ for Compact Extensions"],
+@pytest.mark.parametrize(
+    ("zh", "en"),
+    [
+        ("紧扩张", "compact extension"),
+        ("紧致扩张", "compact extension"),
+        ("相对弱混合", "relatively weak-mixing"),
+        ("弱混合扩张", "weak-mixing extension"),
+        ("等分布", "equidistribution"),
+        ("均匀分布", "equidistribution"),
+        ("唯一遍历", "unique ergodicity"),
+        ("遍历分解", "ergodic decomposition"),
+    ],
+)
+@pytest.mark.parametrize("reverse", [False, True], ids=["zh-to-en", "en-to-zh"])
+async def test_dedicated_reranker_uses_only_model_scores_for_former_heading_matches(zh, en, reverse) -> None:
+    query, heading = (en, zh) if reverse else (zh, en)
+    request = _request(query).model_copy(
+        update={"user_language": "en" if reverse else "zh", "book_language": "zh" if reverse else "en"}
     )
+    candidates = [
+        SourceCandidate(
+            source_id="heading-match",
+            object_id="heading-match",
+            source_type=SourceType.SEMANTIC,
+            heading_path=["Section", heading],
+            score=70.0,
+        ),
+        SourceCandidate(
+            source_id="model-preferred",
+            object_id="model-preferred",
+            source_type=SourceType.SEMANTIC,
+            heading_path=["Other topic"],
+            score=69.7,
+        ),
+    ]
+    reranker = AsyncMock()
+    reranker.rerank.return_value = RerankResult(
+        scores=(RerankScore(index=0, relevance_score=0.4), RerankScore(index=1, relevance_score=0.6)),
+        model="offline-test-reranker",
+        latency_ms=0.0,
+    )
+    service = TextbookSearchService(
+        books=MagicMock(), blocks=MagicMock(), working_set=MagicMock(), dedicated_reranker=reranker
+    )
+    service._hydrator.hydrate = AsyncMock(return_value=[])
 
-    assert _cross_language_heading_fit("紧扩张下 SZ 性质传递", candidate) == 1.0
-    assert _cross_language_heading_fit("弱混合扩张", candidate) == 0.0
+    ranked, trace = await service._maybe_dedicated_rerank(candidates, request)
+
+    assert trace["triggered"] is True and trace["used"] is True
+    assert [value.source_id for value in ranked] == ["model-preferred", "heading-match"]
+    assert {value.source_id: value.score for value in ranked} == {"model-preferred": 60.0, "heading-match": 40.0}
+    assert all("cross_language_heading_fit" not in value.feature_scores for value in ranked)
+    matched = next(value for value in ranked if value.source_id == "heading-match")
+    assert matched.feature_scores["dedicated_reranker_relevance"] == 0.4
+    assert matched.feature_scores["deterministic_score_before_final_selector"] == 70.0
+    reranker.rerank.assert_awaited_once()
+    assert reranker.rerank.await_args.kwargs["query"] == query
+    assert any(heading in document for document in reranker.rerank.await_args.kwargs["documents"])

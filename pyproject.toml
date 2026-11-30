@@ -54,5 +54,5 @@ module = ["pymupdf"]
 ignore_missing_imports = true
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "config", "examples", "docs", "provenance", "scripts", "README.md", "COPYRIGHT", "pyproject.toml", "uv.lock", ".python-version", ".env.example", "AGENTS.md"]
+include = ["src", "tests", "config", "examples", "docs", "provenance", "scripts", "README.md", "COPYRIGHT", "pyproject.toml", "uv.lock", ".python-version", ".env.example"]
 exclude = ["data", "outputs", ".env", ".venv", "tmp"]

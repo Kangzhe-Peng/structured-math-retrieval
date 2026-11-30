@@ -13,3 +13,10 @@ tmp/
 build/
 dist/
 *.egg-info/
+
+# Private assets, audit workspaces and local agent instructions.
+*.pdf
+*.sqlite3
+*.db
+smr-deep-dive-*
+AGENTS.md

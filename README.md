@@ -1,170 +1,180 @@
 # structured-math-retrieval
 
-数学教材结构化检索与可审计评测工具。**CLI + `.env` / YAML**，Streamlit 留作后续可选展示层。
+面向数学教材（PDF）的搜索工具。输入数学概念、编号或描述，系统从本地教材库中定位最相关的定理、定义、命题或例题，返回原文与引用关系。工具以命令行运行，不生成解题过程。
 
-项目从 MathStudyAgent 的已封存检索子系统中独立提取，不依赖旧项目启动，不包含教学 Agent、学习会话、订阅鉴权或 Web 服务。
+## 设计思路
 
-## 关注的问题
+固定长度切块便于建立索引，但切分位置未必与数学教材中定理、定义等对象的边界一致。此外，如果每次查询都调用重排模型，还会增加响应时间和请求开销。本项目因此采用对象级组织与排序，并通过规则决定是否调用重排模型。主要设计如下：
 
-- 数学陈述、证明及其来源如何保持可追溯，而不是把所有向量切片都称为“逻辑完整对象”。
-- 词法、语义、对象类型约束和按需重排分别起了什么作用。
-- 结果能否按固定语料、固定金标和清晰的缓存/API 条件重新检查。
+1. **按“数学对象”而非“文本块”组织与打分**：将教材拆成结构块、向量切片、数学对象三层。召回在切片/块层完成，排序统一聚合到数学对象层（防止长定理因切片多刷高分），并支持按对象类型（如定理、例题）做显式过滤。
+2. **规则优先 + 按需重排**：先采用确定性规则判断查询意图，不调用大模型；仅在候选排序出现 Top1, Top2 分差较小时才按需触发专用重排模型。目的是在保留重排收益的同时，减少模型请求次数与延迟。
+3. **可复现的模块消融实验与独立测试集评测**：支持复用缓存向量离线回归测试，并在独立测试集上实测“无重排 / 按需重排 / 全量重排”三个策略的质量、延迟与请求量情况。
 
-数据流：
+## 核心结论与局限
 
-```text
-PDF / MinerU 输出
-    → 文档块、章节、数学对象及证明关联
-    → FTS5 / 向量索引 / 版本 manifest
-    → 查询规划、多路候选、对象聚合
-    → 类型约束、确定性排序、可选条件重排
-    → Primary 与原始教材证据
-    → 逐题指标、候选 trace、实验回执
+- **对象类型过滤与按需重排有效**：对开发集开启对象类型过滤后，Top-1 从 77.78% 升至 85.19%；叠加按需重排后达到 88.89%，且重排仅在 7.41% 的查询中触发。测试集上按需重排同样带来提升。
+- **在开发集未覆盖的新教材上同样有效**：三本教材整体 Top-1 为 66.67%、Top-2 为 78.33%。开发集未涉及的《Durrett 第四版》Top-1 达到 72.00%，易混淆题的误选率为 5.00%。
+- **默认保留按需重排**：与按需重排相比，全量重排虽可将测试集 Top-1 提至 73.33%、易混淆题误选率降至 0%，但模型请求量与平均耗时显著增加，且《Durrett 第四版》的 Top-1 与测试集 Top-2 反而略有回落。综合成本与效果，项目默认采用按需重排。
+- **当前主要局限**：测试集候选召回率为 83.33%，部分题目在召回阶段即漏掉，这是下一步的主要瓶颈；此外，项目尚未在相同向量模型和字数限制下与常规固定字数切块方案直接对比，评测样本量偏小且为单人审核，缺少多人复核。
+
+## 系统架构
+
+```mermaid
+flowchart TD
+    subgraph indexing["教材处理与建库"]
+        A["PDF / MinerU 解析产物"] --> B["规则清洗与拼装<br/>结构块 / 数学对象 / 引用关系 / FTS5 索引"]
+        B --> C["index --embedding<br/>构建向量索引（4,096 维）"]
+    end
+
+    subgraph retrieval["查询与检索"]
+        Q["用户提问"] --> D["规则解析意图（不调用大模型）<br/>编号 / 对象类型 / 按关键词补充子查询"]
+        D --> E["双路召回<br/>FTS5 关键词匹配 + NumPy 余弦相似度"]
+        E --> F["按对象聚合<br/>打分"]
+        F --> G["按需重排<br/>仅在高分候选得分接近时调用 Qwen3-Reranker-8B"]
+        G --> H["贪心筛选<br/>分层原文回填与引用扩展"]
+    end
+
+    B -.-> E
+    C -.-> E
+    B -.-> H
 ```
 
-**不生成数学教学答案，也不声称已经证明学习效果。**
+### 1. 三层数据模型（本地三本教材语料规模）
 
-## 安装与快速检查
+| 数据层 | 作用与构建方式 | 语料规模 |
+|---|---|---:|
+| 结构块 | 保留 MinerU 解析出的段落文本、页码、章节标题路径与块类型，写入 SQLite FTS5 关键词索引 | 16,392 块 |
+| 向量切片 | 对超过 1,400 字的结构块做内部切分（重叠 160 字，附带标题前缀），用 `Qwen/Qwen3-Embedding-8B` 生成向量 | 16,420 片 |
+| 数学对象 | 按阅读顺序与标题边界把连续文本块拼回完整的定义、定理、引理、命题、推论、例题或证明 | 2,112 个有效对象 |
 
-Python 3.12，Windows PowerShell：
+入库同时基于规则与章节标题提取术语词典（662 条），并根据证明归属和正文显式编号引用生成四类关系边：`proves`、`uses`、`illustrates`、`prerequisite_of`（共 3,957 条）。
+
+### 2. 聚合打分、按需重排与结果筛选
+
+- **规则规划与双路召回**：纯规则识别编号、对象类型与查询模式。根据命中的查询模式，对非编号查询生成最多 3 个带权重的语义子查询（直接查询 1.0，子查询 0.9 / 0.8）。词法通道在 SQLite FTS5 上执行 BM25 检索，语义通道在 NumPy 上计算余弦相似度。
+- **按对象聚合并打分**：将多路命中的文本块映射回所属数学对象，对同一个对象的多个查询结果仅保留最高分。然后综合语义相似度、关键词重合度、对象类型匹配、查询约束等信息进行加权打分，并对规则冲突（例如明确查询定理但匹配到例题）扣分。权重目前采用经验设置，精确编号命中的对象设为 100 分。
+- **按需重排**：满足①候选数 ≥ 2，②第一名分数 ≥ 60.0、前两名分差 < 0.50 时，取前 8 个精简候选（单项 ≤ 3,200 字）调用 `Qwen/Qwen3-Reranker-8B` 重排。
+- **结果筛选与去重**：不直接返回固定数量的最高分结果，而是在通过类型与分数检查的候选中挑选。筛选时兼顾相关性、对子查询角色的补充、与已选结果的重复程度等信息；当继续加入候选的收益不足时提前停止，不强行凑满返回数量。这些权重与阈值目前采用经验设置。
+- **分层原文回填与预算控制**：数学教材中的证明常长达数页，为避免单条结果挤占上下文，回填阶段按对象类型做差异化裁剪——定义/定理类默认只取陈述块（`statement`），证明/例题类取正文块（`body`）；单对象上限 4,000 字符、单次查询限制 12,000 字符。
+
+### 3. 运行模式
+
+配置位于 `config/default.yaml`（优先级：CLI 参数 > 环境变量 > `.env` > YAML > 默认值）。
+
+| 模式                   | 生效方式                                                  | 说明                                   |
+| -------------------- | ----------------------------------------------------- | ------------------------------------ |
+| 离线检索（`smr search`）   | `offline` + 关闭重排（`selector_mode=off`）                 | 使用本地规则、FTS5 与已缓存向量检索（新题缺缓存会报错）       |
+| 在线检索与向量建库            | `--config config/online.yaml` + `SILICONFLOW_API_KEY` | 生成新教材/新题向量，并在满足门控条件时调用在线重排模型         |
+| 离线消融回放（`smr ablate`） | 离线 + 注入历史重排记录（`RecordedSelector`）                     | 离线复用缓存向量重跑检索、聚合、打分、筛选与指标，用于模块消融与回归验证 |
+
+仓库保留部分旧版及预留接口，默认检索流程不使用。核心源码入口：[CLI](src/structured_math_retrieval/cli.py) · [运行时装配](src/structured_math_retrieval/runtime.py) · [查询规划](src/structured_math_retrieval/textbook_search/query_planner.py) · [对象打分与筛选](src/structured_math_retrieval/textbook_search/ranker.py) · [检索与重排](src/structured_math_retrieval/textbook_search/service.py) · [原文回填](src/structured_math_retrieval/textbook_search/hydrator.py)。
+
+## 评测结果
+
+检索语料包含三本数学教材：《实分析讲义》《GTM 259》和《Durrett 第四版》。评测以数学对象为单位，各项指标按题计算后取平均值。
+
+Top-1 / Top-2 表示前 1 / 2 个结果中包含标注相关对象的题目比例；Context Precision 按返回的数学对象计算。易混淆题误选率表示返回结果中出现明确禁选对象的题目比例。
+
+### 1. 开发集模块消融（自建 54 题）
+
+覆盖《实分析讲义》（37 题）与《GTM 259》（17 题），每题单个标准答案，候选池召回率 100%：
+
+| 实验配置              |         Top-1 |         Top-2 | Context Precision | Primary F1 | nDCG@5 |        重排触发 |
+| ----------------- | ------------: | ------------: | ----------------: | ---------: | -----: | ----------: |
+| **对象类型约束 + 按需重排** | 88.89%（48/54） | 92.59%（50/54） |            87.96% |     88.27% | 0.9400 | 4/54（7.41%） |
+| 关闭重排器             | 85.19%（46/54） | 90.74%（49/54） |            84.26% |     84.57% | 0.9054 |        0/54 |
+| 关闭对象类型约束与重排器      | 77.78%（42/54） | 87.04%（47/54） |            76.85% |     77.16% | 0.8640 |        0/54 |
+
+### 2. 独立测试集实测（60 题含 20 道易混淆题，包含新教材）
+
+60 题为 AI 辅助编写 + 作者逐条审核（聚合指标文件见 [provenance/independent-60-online-eval-2026-11-30.json](provenance/independent-60-online-eval-2026-11-30.json)）。
+
+| 样本集           | 运行模式 |         Top-1 |         Top-2 | Context Precision | Primary F1 | nDCG@5 |         重排触发 |
+| ------------- | ---- | ------------: | ------------: | ----------------: | ---------: | -----: | -----------: |
+| 独立测试集整体（60 题） | 按需重排 | 66.67%（40/60） | 78.33%（47/60） |            61.94% |     63.33% | 0.7569 | 8/60（13.33%） |
+| 独立测试集整体（60 题） | 关闭重排 | 63.33%（38/60） | 78.33%（47/60） |            58.61% |     60.00% | 0.7352 |         0/60 |
+| 通用测试集（40 题）   | 按需重排 | 67.50%（27/40） | 75.00%（30/40） |            62.08% |     63.75% | 0.7348 |            — |
+| 易混淆题（20 题）    | 按需重排 | 65.00%（13/20） | 85.00%（17/20） |            61.67% |     62.50% | 0.8012 |            — |
+
+- **跨教材表现**：开发集未覆盖的新教材《Durrett 第四版》取得 72.00% / 76.00%，《实分析讲义》70.00% / 90.00%，《GTM 259》60.00% / 76.00%。
+- **含在线模型调用的查询耗时**：共发出 50 次向量请求与 8 次重排请求（全部成功），本机串行单题平均耗时 2.58s，复用查询向量缓存的本地无重排检索均耗 0.47s。
+
+### 3. 按需重排 vs. 全量重排（开发集+测试集上测试）
+
+对全部 114 题在复用查询向量缓存的条件下，做按需重排与全量重排的受控对照（聚合指标文件见 [provenance/reranker-gating-tradeoff-2026-11-30.json](provenance/reranker-gating-tradeoff-2026-11-30.json)）：
+
+| 队列         | 策略       |           Top-1 |     Top-2（固定评分） | Context Precision |          nDCG@5 |  重排请求数 |     平均耗时（p95） |
+| ---------- | -------- | --------------: | --------------: | ----------------: | --------------: | -----: | ------------: |
+| 开发集（54 题）  | 按需重排（当前） |   88.89%（48/54） |   92.59%（50/54） |            87.96% |          0.9400 |      4 |  0.44s（1.34s） |
+| 开发集（54 题）  | 全量重排     |   98.15%（53/54） |   98.15%（53/54） |            95.37% |          0.9907 |     54 |  1.34s（1.77s） |
+| 测试集（60 题）  | 按需重排（当前） |   66.67%（40/60） |   80.00%（48/60） |            61.94% |          0.7591 |      8 |  0.54s（1.30s） |
+| 测试集（60 题）  | 全量重排     |   73.33%（44/60） |   78.33%（47/60） |            68.06% |          0.7732 |     60 |  1.58s（2.38s） |
+| 易混淆题（20 题） | 按需 → 全量  | 65.00% → 80.00% | 90.00% → 85.00% |   61.67% → 71.67% | 0.8077 → 0.8315 | 3 → 20 | 0.56s → 1.65s |
+
+*注：为减少重复调用模型造成的评分差异，两种策略都会触发重排的题目使用同一份重排分数。因此，本表按需重排的测试集 Top-2 与上一表不同，两表相差 1 题。*
+
+- **结论**：合并 114 题，全量重排消耗 9.5 倍模型请求与约 3 倍延迟（0.49s → 1.47s），使测试集 Top-1 净增 4 题（+6  / -2）、易混淆题误选率从 5%（1/20）降至 0%（0/20），但《Durrett 第四版》分项反降 1 题（18 → 17）。测试集仍有 10 题未进入对象候选池（候选召回率 83.33%），重排无法弥补上游召回缺失。
+
+## 快速开始
+
+### 1. 安装与初始化
+
+需要 Python 3.12 与 `uv`（以下以 PowerShell 为例，首次使用前先执行 `smr init`）：
 
 ```powershell
-cd D:\structured-math-retrieval
 uv sync --locked
 uv run --locked smr --help
-uv run --locked smr config
+uv run --locked smr init
 uv run --locked smr status
 uv run --locked smr verify --strict
 ```
 
-本机已经导入 3 本教材及历史检索证据。完整语料、数据库和实验输出仅保存在本机，不进入 Git。
-新克隆的仓库不自动获得这些私有资产；无私有数据也可运行下面的原创小样例。
+### 2. 无需 API 密钥的小样例
 
-## 不需要密钥的最小演示
+仓库内置 `examples/mineru_demo` 合成教材样例，可直接离线体验建库、对象查看与词法检索：
 
 ```powershell
+uv run --locked smr --data-dir data/demo init
 $book = (uv run --locked smr --data-dir data/demo ingest --title "Synthetic sequence demo" --parsed-dir examples/mineru_demo | ConvertFrom-Json).book_id
 uv run --locked smr --data-dir data/demo search --book $book --profile lexical --query "Theorem 1.1"
 uv run --locked smr --data-dir data/demo objects --book $book --limit 10
 ```
 
-`lexical` 是确定性纯词法检索，不调用模型，**不是历史 AI+FTS 基线**。
+### 3. 导入自备教材与在线向量建库
 
-## 本机完整语料
-
-| 教材 | 页数 | 文档块 | 向量切片 | active 数学对象 |
-|---|---:|---:|---:|---:|
-| 实分析讲义 | 122 | 1,750 | 1,752 | 249 |
-| GTM 259 | 500 | 7,406 | 7,431 | 651 |
-| Durrett | 440 | 7,236 | 7,237 | 1,212 |
-| 合计 | 1,062 | 16,392 | 16,420 | 2,112 |
-
-16,420 是索引切片数，包含段落、公式、标题等。数学对象通过块引用组织陈述、证明和正文，检索后按需回填证据。
-对象注册表同时保留历史 inactive 记录，不能将全表数量当作 active 对象数。
-
-迁移采用 19 个检索业务表及 FTS5，不复制个人会话、教学记录或 Codex/Tutor 数据表。
-发现的 23 条历史孤立小节在 `data/evidence/source-orphan-sections.json` 原样保留；未伪造父章节，旧库未改。
-
-## 历史结果复现与开发消融
-
-每次输出路径必须是新的，不能覆盖已有结果或写进封存目录。
+`ingest` 只构建结构块、数学对象、关系与 FTS5 索引，不请求远程模型。直接解析 PDF 需另行配置本地 MinerU 环境（`mineru_python` / `mineru_model_dir`）；已有 MinerU 产物可使用 `--parsed-dir` 直接入库：
 
 ```powershell
-uv run --locked smr replay --output outputs/replay-001
-uv run --locked smr ablate --output outputs/ablation-001
-uv run --locked smr report --input outputs/ablation-001/summary.json --output outputs/ablation-001/report.md
+$book = (uv run --locked smr ingest --title "My textbook" --pdf "<path-to-licensed-textbook.pdf>" | ConvertFrom-Json).book_id
+uv run --locked smr index --book $book
 ```
 
-`replay` 不是照抄汇总 JSON：它在新项目的检索实现上读取固定向量，回放 3 次历史 selector 评分，
-逐题比较全部指标、候选排序和入选对象排序。网络被禁止，向量缺失、评分身份不符或排序变化均会失败。
-
-历史开发集为实分析 37 条 + GTM 259 17 条，54 条均已用于调参：
-
-| 开发集实验臂 | Top-1 | Top-2 | 对象级 Context Precision |
-|---|---:|---:|---:|
-| 完整 v3、历史 selector 评分回放 | 88.89% | 94.44% | 87.96% |
-| 去掉 selector | 85.19% | 90.74% | 84.26% |
-| 再去掉显式对象类型约束 | 77.78% | 87.04% | 76.85% |
-
-这些是**开发集、固定向量、历史评分回放**，不是新的在线 API 结果或独立泛化证明。
-历史纯 FTS5 分块对照没有观察到块边界优势，该负向结果见 `docs/evidence-boundaries.md`。
-完整的重新 embedding 语义分块对照尚未完成，不能据目前结果把收益全部归因于分块。
-
-## 在线检索与索引
-
-复制 `.env.example` 为 `.env`，自行填写密钥；原项目的 `.env` 不会被自动读取或复制。
+如需构建向量索引并启用在线检索与重排，请将 `SILICONFLOW_API_KEY` 写入本地 `.env` 或环境变量，并通过 `config/online.yaml` 运行：
 
 ```powershell
-Copy-Item .env.example .env
-# 在 .env 中填写 SILICONFLOW_API_KEY；AI+FTS 规划还需要 LLM_API_KEY。
-uv run --locked smr --config config/online.yaml search --book <BOOK_ID> --query "你的问题"
-uv run --locked smr --online index --book <BOOK_ID> --embedding
+uv run --locked smr --config config/online.yaml index --book $book --embedding
+uv run --locked smr --config config/online.yaml search --book $book --query "<query>"
 ```
 
-在线模式可能产生模型 API 费用。默认 `network_mode: offline`，陌生问题没有缓存向量时会明确失败，不伪造向量或把降级结果冒充语义命中。
-可以使用 `--profile lexical` 做无密钥词法检索。
+### 4. 测试与代码检查
 
-PDF 导入默认需要用户自行配置隔离的 MinerU 解释器及模型；项目不自动下载大模型。
-已有 MinerU 输出目录不需要运行解析器即可导入。`--parser pymupdf` 仅提供机械解析基线，不等同于 MinerU 结构质量。
+当前工作区已通过全量离线检查：`pytest` 170 passed、`Ruff` 通过、`Mypy`（71 个源文件）通过，且导入迁移路径已补齐 `.resolve()` 目录边界校验（见 [migration.py](src/structured_math_retrieval/migration.py)）：
 
 ```powershell
-uv run --locked smr ingest --title "My textbook" --parsed-dir <MINERU_OUTPUT_DIR>
-uv run --locked smr ingest --title "My textbook" --pdf <BOOK_PDF> --parser mineru
+uv run --locked pytest -q
+uv run --locked ruff check src tests scripts --no-cache
+uv run --locked mypy src --no-incremental
 ```
 
-## 金标与独立验证
+## 后续计划
 
-```powershell
-uv run --locked smr datasets list
-uv run --locked smr datasets show --dataset <DATASET_ID> --output outputs/gold-for-human-review.json
-uv run --locked smr object --id <OBJECT_ID> --output outputs/object-evidence.json
-```
+1. **优化召回流程，并进行常规固定切块方案对照测试**：针对测试集中 10 道未进候选池的失败样本优化召回，并在同等向量模型下补充测试“固定字数切块 vs. 对象级检索”的受控对比。
+2. **扩充独立盲测集、调整重排触发条件**：现有 60 题已完成两轮在线对比，后续另建经双人交叉复核的新独立盲测集，进一步评估放宽重排分差阈值或动态门控策略的性价比。
 
-`object` 直接展示教材块，不执行检索，便于人工核对 gold、证明和页码。
+## 隐私与版权
 
-- `datasets import` 将手工 JSON/YAML 题目导入为 pending，不能通过文件自批 approved。
-- `datasets review` 要求显式 `--human-confirmed` 和非空审核意见。
-- `datasets freeze` 只允许全量批准、尚无运行的 sealed 数据集，并锁定 gold、代码、配置、语料和允许的 profile。
-- `evaluate` 和 `prewarm` 都检查冻结门禁；待审核队列不能提前运行。
+本公开仓库仅包含源码、配置、文档、原创小样例/测试与脱敏后的聚合指标文件，不包含版权教材 PDF、本地数据库 `retrieval.sqlite3`、原书解析文本、私有题面及 `.env` 密钥文件。
 
-新的 40 条 sealed + 20 条 hard-negative 目前仍为 pending、0 runs。历史已经暴露的 Durrett 集不能再当新 holdout。
-具体操作与实验边界见 [独立评测协议](docs/evaluation-protocol.md)。
-
-## 配置与产物
-
-优先级：**CLI > 环境变量 > `.env` > YAML > 默认值**。
-相对配置路径以项目为基准；`SMR_DATA_DIR` 等可覆盖 YAML。`smr config` 不输出密钥。
-
-```text
-src/structured_math_retrieval/   独立核心、CLI、迁移与评测
-config/                        离线、在线、独立评测配置
-examples/                      可分发的原创小样例
-provenance/                     来源与构建验证回执（不含完整教材）
-docs/                          指标口径、独立评测与提取边界
-data/                          本地数据库、教材、向量与私有 gold，Git 忽略
-outputs/                       逐次运行的报告、trace 与回放数据库，Git 忽略
-```
-
-从封存恢复到其他机器时，使用显式来源参数导入；旧项目只在**导入时**作为数据来源，不是新项目的运行依赖。
-
-```powershell
-uv run --locked smr import-evidence --source <SEALED_DERIVATIVE_DIR> --source-artifacts <RAW_FREEZE_DIR>/payload/data --expected-manifest <TRUSTED_SHA256>
-```
-
-## 开发检查
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check.ps1
-```
-
-不包含 Streamlit 服务，因此没有 Web 部署步骤。原项目与封存不因本项目构建而被修改。
-第三方运行库文档：Pydantic Settings、PyYAML、SQLAlchemy asyncio、uv；依赖版本以 `uv.lock` 为准。
-
-## 作者与版权
-
-- 作者：**Kangzhe Peng**。
-- 版权：**Copyright (c) 2026 Kangzhe Peng**。
-- GitHub 主页：[Kangzhe-Peng](https://github.com/Kangzhe-Peng)。
-
-本项目尚未指定开源许可证；详见 [COPYRIGHT](COPYRIGHT)。
-第三方材料的作者、版权与许可声明保持不变。
+- **作者**：Kangzhe Peng（[GitHub](https://github.com/Kangzhe-Peng)）
+- **版权**：Copyright (c) 2026 Kangzhe Peng
+- **许可**：尚未选择开源许可证，详见 [COPYRIGHT](COPYRIGHT)；第三方教材、模型与依赖遵循各自原有许可。

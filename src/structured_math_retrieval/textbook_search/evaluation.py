@@ -13,8 +13,13 @@ from structured_math_retrieval.db.repositories.textbook_v2 import (
 from structured_math_retrieval.db.schema import RetrievalEvaluationCase, TextbookObject
 from structured_math_retrieval.textbook_search.models import SearchContext
 
+METRICS_VERSION = "smr-object-metrics-2"
+
 
 class RetrievalEvaluationService:
+    # Keep version metadata separate from numeric metric aggregates.
+    metrics_version = METRICS_VERSION
+
     def __init__(self, *, evaluations: RetrievalEvaluationRepository, objects: TextbookObjectRepository) -> None:
         self._evaluations = evaluations
         self._objects = objects
@@ -39,6 +44,7 @@ class RetrievalEvaluationService:
 
     @staticmethod
     def metrics(case: RetrievalEvaluationCase, context: SearchContext) -> dict[str, float]:
+        """Use E | A as binary relevance; credit a ranked object only once (v2)."""
         selected = [obj.object_id for obj in context.primary_objects if obj.object_id]
         candidate_payload = context.trace_summary.get("candidate_object_ids", [])
         candidate_trace = candidate_payload if isinstance(candidate_payload, list) else []
@@ -54,12 +60,15 @@ class RetrievalEvaluationService:
         acceptable = expected | set(case.acceptable_object_ids)
         forbidden = set(case.forbidden_object_ids)
         true_positive = len(set(selected) & acceptable)
-        precision = true_positive / len(selected) if selected else float(not expected)
-        recall = true_positive / len(expected) if expected else float(not selected)
+        precision = true_positive / len(selected) if selected else float(not acceptable)
+        recall = true_positive / len(acceptable) if acceptable else float(not selected)
         f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-        gains = [1.0 if value in acceptable else 0.0 for value in ranked_ids[:5]]
+        gains = [
+            1.0 if value in acceptable and value not in ranked_ids[:index] else 0.0
+            for index, value in enumerate(ranked_ids[:5])
+        ]
         dcg = sum(gain / math.log2(index + 2) for index, gain in enumerate(gains))
-        ideal = sum(1.0 / math.log2(index + 2) for index in range(min(5, max(1, len(expected)))))
+        ideal = sum(1.0 / math.log2(index + 2) for index in range(min(5, len(acceptable))))
         return {
             "candidate_recall": float(bool(set(candidate_ids) & expected)) if expected else float(not candidate_ids),
             "top1_gold_accuracy": float(bool(ranked_ids and ranked_ids[0] in acceptable)),

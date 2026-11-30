@@ -48,6 +48,14 @@ def verify_entry(root: Path, manifest: dict[str, Any], relative: str) -> None:
         raise ValueError(f"Evidence file failed checksum validation: {relative}")
 
 
+def resolve_destination(root: Path, target: Path) -> Path:
+    """Resolve a fully constructed destination without escaping the allowed root."""
+    path = target.resolve()
+    if not path.is_relative_to(root.resolve()):
+        raise ValueError("Destination path escapes its allowed root")
+    return path
+
+
 def freeze_case_triggers(connection: sqlite3.Connection, dataset_ids: list[str]) -> None:
     if any(not value.isalnum() for value in dataset_ids):
         raise ValueError("Dataset IDs must be alphanumeric")
@@ -135,8 +143,8 @@ async def import_evidence(
             connection.execute(
                 "UPDATE books SET original_pdf_path=?,parsed_dir_path=? WHERE id=?",
                 (
-                    str((settings.books_dir / (book["sha256"] + ".pdf")).resolve()),
-                    str((settings.parsed_dir / book["id"]).resolve()),
+                    str(resolve_destination(settings.data_dir, settings.books_dir / (book["sha256"] + ".pdf"))),
+                    str(resolve_destination(settings.data_dir, settings.parsed_dir / book["id"])),
                     book["id"],
                 ),
             )
@@ -150,11 +158,11 @@ async def import_evidence(
             )
             connection.execute(
                 "UPDATE textbook_parse_manifests SET artifact_dir=? WHERE id=?",
-                (str((settings.data_dir / relative).resolve()), row["id"]),
+                (str(resolve_destination(settings.data_dir, settings.data_dir / relative)), row["id"]),
             )
             connection.execute(
                 "UPDATE books SET parsed_dir_path=? WHERE active_parse_manifest_id=?",
-                (str((settings.data_dir / relative).resolve()), row["id"]),
+                (str(resolve_destination(settings.data_dir, settings.data_dir / relative)), row["id"]),
             )
         frozen = [
             row[0] for row in connection.execute("SELECT id FROM retrieval_evaluation_datasets WHERE status='frozen'")
@@ -176,19 +184,21 @@ async def import_evidence(
             for row in legacy.execute("SELECT sha256 FROM books"):
                 relative = "payload/data/books/" + row["sha256"] + ".pdf"
                 verify_entry(raw_root, raw_manifest, relative)
-                shutil.copyfile(raw_root / relative, settings.books_dir / (row["sha256"] + ".pdf"))
+                target = resolve_destination(settings.data_dir, settings.books_dir / (row["sha256"] + ".pdf"))
+                shutil.copyfile(raw_root / relative, target)
                 copied.append("books/" + row["sha256"] + ".pdf")
         entries = [entry for entry in raw_manifest["files"] if entry["path"].startswith("payload/data/parsed-mineru/")]
         for entry in entries:
             relative = entry["path"]
             verify_entry(raw_root, raw_manifest, relative)
-            target = settings.data_dir / relative.removeprefix("payload/data/")
+            target = resolve_destination(settings.data_dir, settings.data_dir / relative.removeprefix("payload/data/"))
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(raw_root / relative, target)
-            copied.append(str(target.relative_to(settings.data_dir)).replace("\\", "/"))
+            copied.append(str(target.relative_to(settings.data_dir.resolve())).replace("\\", "/"))
     settings.evidence_dir.mkdir(parents=True, exist_ok=True)
     for name in EVIDENCE_FILES:
-        shutil.copyfile(source / name, settings.evidence_dir / name)
+        target = resolve_destination(settings.data_dir, settings.evidence_dir / name)
+        shutil.copyfile(source / name, target)
     with readonly_db(temporary) as connection:
         active = connection.execute("SELECT count(*) FROM textbook_objects WHERE status='active'").fetchone()[0]
         holdout = connection.execute(

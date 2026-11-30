@@ -1,0 +1,485 @@
+{
+  "schema_version": "smr-author-reviewed-independent-60-online-eval-1",
+  "evaluation_date": "2026-11-30",
+  "archive_date": "2026-11-30",
+  "source_code_sha256": "f64f0e9f663497c899267f3490a0b58d9e2669532b5090797a627d10293ed330",
+  "metrics_version": "smr-object-metrics-2",
+  "cohort_provenance": {
+    "development_54_authoring": "Written by the author, per author statement.",
+    "independent_60_authoring": "AI-assisted generation according to author-defined specifications.",
+    "manual_review": "All 60 cases individually reviewed by the author before the recorded sandbox evaluation, per author confirmation.",
+    "reviewing_author": "Kangzhe Peng",
+    "author_confirmation_recorded_date": "2026-11-30",
+    "previous_pending_draft_flags": "Missing database review metadata, not evidence that author review had not occurred.",
+    "review_metadata_backfilled_after_evaluation": true,
+    "formal_freeze_recorded_after_evaluation": true,
+    "prospective_database_freeze_or_preregistration_for_recorded_run": false,
+    "separate_from_development_54": {
+      "sealed-authoring-40": {
+        "unique_relevant_object_ids_shared_with_54_dev": 0,
+        "cases_sharing_a_relevant_object_with_54_dev": 0,
+        "exact_normalized_query_overlap_with_54_dev": 0
+      },
+      "hard-negative-authoring-20": {
+        "unique_relevant_object_ids_shared_with_54_dev": 0,
+        "cases_sharing_a_relevant_object_with_54_dev": 0,
+        "exact_normalized_query_overlap_with_54_dev": 0
+      }
+    },
+    "near_duplicate_or_semantic_overlap_exhaustively_validated": false,
+    "future_use_note": "These results have now been inspected. Do not portray reuse after tuning as unseen blind validation."
+  },
+  "evaluation_setup": {
+    "case_count": 60,
+    "datasets": {
+      "sealed-authoring-40": 40,
+      "hard-negative-authoring-20": 20
+    },
+    "books": {
+      "Durrett 第四版": 25,
+      "GTM 259": 25,
+      "实分析讲义": 10
+    },
+    "online_round": {
+      "network_mode": "online",
+      "selector_mode": "live",
+      "retrieval_profile": "v3"
+    },
+    "offline_round": {
+      "network_mode": "offline",
+      "selector_mode": "off",
+      "retrieval_profile": "v3",
+      "query_vectors_reused_from_online_round": true
+    },
+    "embedding_model": "Qwen/Qwen3-Embedding-8B",
+    "embedding_dimensions": 4096,
+    "reranker_model": "Qwen/Qwen3-Reranker-8B",
+    "reranker_timeout_seconds": 3.0,
+    "manual_title_term_bonus_enabled": false,
+    "concurrency": 1,
+    "order": "Identical deterministic book-grouped order in both rounds.",
+    "latency_measurement": "Wall time around runtime.search including local reads, matrix loading and native trace persistence; p95 uses linear interpolation.",
+    "latency_comparison_warning": "Online timing includes newly generated query embeddings; offline timing reuses their cache. The difference is not selector-only overhead.",
+    "metric_scope": "Object-level metrics. Context precision equals macro-averaged primary precision; forbidden rate is the fraction of cases with a forbidden primary object."
+  },
+  "online_live": {
+    "overall": {
+      "cases": 60,
+      "completed_searches": 60,
+      "execution_errors": 0,
+      "metrics": {
+        "top1_gold_accuracy": 0.6666666666666666,
+        "top2_gold_accuracy": 0.7833333333333333,
+        "context_precision": 0.6194444444444445,
+        "primary_recall": 0.6666666666666666,
+        "primary_f1": 0.6333333333333333,
+        "ndcg_at_5": 0.7569418045833367,
+        "candidate_recall": 0.8333333333333334,
+        "forbidden_rate": 0.016666666666666666
+      },
+      "top1_hits": 40.0,
+      "top2_hits": 47.0,
+      "latency_mean_ms": 2580.3104783408344,
+      "latency_p95_ms": 6579.998419818003
+    },
+    "by_dataset": {
+      "sealed-authoring-40": {
+        "cases": 40,
+        "completed_searches": 40,
+        "execution_errors": 0,
+        "metrics": {
+          "top1_gold_accuracy": 0.675,
+          "top2_gold_accuracy": 0.75,
+          "context_precision": 0.6208333333333333,
+          "primary_recall": 0.675,
+          "primary_f1": 0.6375,
+          "ndcg_at_5": 0.7348197315178593,
+          "candidate_recall": 0.8,
+          "forbidden_rate": 0.0
+        },
+        "top1_hits": 27.0,
+        "top2_hits": 30.0,
+        "latency_mean_ms": 2137.3893100069836,
+        "latency_p95_ms": 5333.52830010699
+      },
+      "hard-negative-authoring-20": {
+        "cases": 20,
+        "completed_searches": 20,
+        "execution_errors": 0,
+        "metrics": {
+          "top1_gold_accuracy": 0.65,
+          "top2_gold_accuracy": 0.85,
+          "context_precision": 0.6166666666666667,
+          "primary_recall": 0.65,
+          "primary_f1": 0.625,
+          "ndcg_at_5": 0.8011859507142916,
+          "candidate_recall": 0.9,
+          "forbidden_rate": 0.05
+        },
+        "top1_hits": 13.0,
+        "top2_hits": 17.0,
+        "latency_mean_ms": 3466.152815008536,
+        "latency_p95_ms": 11848.658910149243
+      }
+    },
+    "by_book": {
+      "Durrett 第四版": {
+        "cases": 25,
+        "completed_searches": 25,
+        "execution_errors": 0,
+        "metrics": {
+          "top1_gold_accuracy": 0.72,
+          "top2_gold_accuracy": 0.76,
+          "context_precision": 0.6533333333333333,
+          "primary_recall": 0.72,
+          "primary_f1": 0.6733333333333333,
+          "ndcg_at_5": 0.7652371901428583,
+          "candidate_recall": 0.8,
+          "forbidden_rate": 0.0
+        },
+        "top1_hits": 18.0,
+        "top2_hits": 19.0,
+        "latency_mean_ms": 2739.4677640032023,
+        "latency_p95_ms": 6440.972040034827
+      },
+      "GTM 259": {
+        "cases": 25,
+        "completed_searches": 25,
+        "execution_errors": 0,
+        "metrics": {
+          "top1_gold_accuracy": 0.6,
+          "top2_gold_accuracy": 0.76,
+          "context_precision": 0.5533333333333333,
+          "primary_recall": 0.6,
+          "primary_f1": 0.5666666666666667,
+          "ndcg_at_5": 0.7209487605714332,
+          "candidate_recall": 0.84,
+          "forbidden_rate": 0.04
+        },
+        "top1_hits": 15.0,
+        "top2_hits": 19.0,
+        "latency_mean_ms": 2910.9690480306745,
+        "latency_p95_ms": 6375.039159879086
+      },
+      "实分析讲义": {
+        "cases": 10,
+        "completed_searches": 10,
+        "execution_errors": 0,
+        "metrics": {
+          "top1_gold_accuracy": 0.7,
+          "top2_gold_accuracy": 0.9,
+          "context_precision": 0.7,
+          "primary_recall": 0.7,
+          "primary_f1": 0.7,
+          "ndcg_at_5": 0.8261859507142915,
+          "candidate_recall": 0.9,
+          "forbidden_rate": 0.0
+        },
+        "top1_hits": 7.0,
+        "top2_hits": 9.0,
+        "latency_mean_ms": 1355.7708399603143,
+        "latency_p95_ms": 3160.513825004453
+      }
+    },
+    "telemetry": {
+      "cases": 60,
+      "embedding_http_requests_including_retries": 50,
+      "embedding_http_successes": 50,
+      "embedding_http_failed_attempts": 0,
+      "embedding_provider_invocations": 50,
+      "embedding_input_texts": 67,
+      "embedding_prompt_tokens_reported": 6039,
+      "selector_triggered": 8,
+      "selector_used": 8,
+      "selector_http_requests": 8,
+      "selector_fallbacks": 0,
+      "selector_timeout_fallbacks": 0,
+      "selector_fallback_reasons": {},
+      "query_cache_hits": 0,
+      "query_cache_misses": 67,
+      "semantic_failures_or_degradations": 0,
+      "execution_errors": 0,
+      "latency_mean_ms": 2580.3104783408344,
+      "latency_p95_ms": 6579.998419818003
+    }
+  },
+  "offline_no_selector": {
+    "overall": {
+      "cases": 60,
+      "completed_searches": 60,
+      "execution_errors": 0,
+      "metrics": {
+        "top1_gold_accuracy": 0.6333333333333333,
+        "top2_gold_accuracy": 0.7833333333333333,
+        "context_precision": 0.5861111111111111,
+        "primary_recall": 0.6333333333333333,
+        "primary_f1": 0.6,
+        "ndcg_at_5": 0.7351507390036085,
+        "candidate_recall": 0.8333333333333334,
+        "forbidden_rate": 0.016666666666666666
+      },
+      "top1_hits": 38.0,
+      "top2_hits": 47.0,
+      "latency_mean_ms": 465.9515766349311,
+      "latency_p95_ms": 934.8232099786395
+    },
+    "by_dataset": {
+      "sealed-authoring-40": {
+        "cases": 40,
+        "completed_searches": 40,
+        "execution_errors": 0,
+        "metrics": {
+          "top1_gold_accuracy": 0.65,
+          "top2_gold_accuracy": 0.725,
+          "context_precision": 0.5708333333333333,
+          "primary_recall": 0.625,
+          "primary_f1": 0.5875,
+          "ndcg_at_5": 0.7080866454696941,
+          "candidate_recall": 0.8,
+          "forbidden_rate": 0.0
+        },
+        "top1_hits": 26.0,
+        "top2_hits": 29.0,
+        "latency_mean_ms": 359.5835274667479,
+        "latency_p95_ms": 540.2470698929391
+      },
+      "hard-negative-authoring-20": {
+        "cases": 20,
+        "completed_searches": 20,
+        "execution_errors": 0,
+        "metrics": {
+          "top1_gold_accuracy": 0.6,
+          "top2_gold_accuracy": 0.9,
+          "context_precision": 0.6166666666666667,
+          "primary_recall": 0.65,
+          "primary_f1": 0.625,
+          "ndcg_at_5": 0.7892789260714372,
+          "candidate_recall": 0.9,
+          "forbidden_rate": 0.05
+        },
+        "top1_hits": 12.0,
+        "top2_hits": 18.0,
+        "latency_mean_ms": 678.6876749712974,
+        "latency_p95_ms": 2918.325979996007
+      }
+    },
+    "by_book": {
+      "Durrett 第四版": {
+        "cases": 25,
+        "completed_searches": 25,
+        "execution_errors": 0,
+        "metrics": {
+          "top1_gold_accuracy": 0.68,
+          "top2_gold_accuracy": 0.76,
+          "context_precision": 0.6133333333333333,
+          "primary_recall": 0.68,
+          "primary_f1": 0.6333333333333333,
+          "ndcg_at_5": 0.7477014426086523,
+          "candidate_recall": 0.8,
+          "forbidden_rate": 0.0
+        },
+        "top1_hits": 17.0,
+        "top2_hits": 19.0,
+        "latency_mean_ms": 552.9555919580162,
+        "latency_p95_ms": 681.797579862177
+      },
+      "GTM 259": {
+        "cases": 25,
+        "completed_searches": 25,
+        "execution_errors": 0,
+        "metrics": {
+          "top1_gold_accuracy": 0.56,
+          "top2_gold_accuracy": 0.76,
+          "context_precision": 0.5133333333333333,
+          "primary_recall": 0.56,
+          "primary_f1": 0.5266666666666666,
+          "ndcg_at_5": 0.6861859507142916,
+          "candidate_recall": 0.84,
+          "forbidden_rate": 0.04
+        },
+        "top1_hits": 14.0,
+        "top2_hits": 19.0,
+        "latency_mean_ms": 451.1245559807867,
+        "latency_p95_ms": 847.0901599619526
+      },
+      "实分析讲义": {
+        "cases": 10,
+        "completed_searches": 10,
+        "execution_errors": 0,
+        "metrics": {
+          "top1_gold_accuracy": 0.7,
+          "top2_gold_accuracy": 0.9,
+          "context_precision": 0.7,
+          "primary_recall": 0.7,
+          "primary_f1": 0.7,
+          "ndcg_at_5": 0.8261859507142915,
+          "candidate_recall": 0.9,
+          "forbidden_rate": 0.0
+        },
+        "top1_hits": 7.0,
+        "top2_hits": 9.0,
+        "latency_mean_ms": 285.5090899625793,
+        "latency_p95_ms": 810.2035550167776
+      }
+    },
+    "telemetry": {
+      "cases": 60,
+      "embedding_http_requests_including_retries": 0,
+      "embedding_http_successes": 0,
+      "embedding_http_failed_attempts": 0,
+      "embedding_provider_invocations": 0,
+      "embedding_input_texts": 0,
+      "embedding_prompt_tokens_reported": 0,
+      "selector_triggered": 0,
+      "selector_used": 0,
+      "selector_http_requests": 0,
+      "selector_fallbacks": 0,
+      "selector_timeout_fallbacks": 0,
+      "selector_fallback_reasons": {},
+      "query_cache_hits": 67,
+      "query_cache_misses": 0,
+      "semantic_failures_or_degradations": 0,
+      "execution_errors": 0,
+      "latency_mean_ms": 465.9515766349311,
+      "latency_p95_ms": 934.8232099786395
+    }
+  },
+  "online_minus_offline_percentage_points": {
+    "top1_gold_accuracy": 3.3333333333333326,
+    "top2_gold_accuracy": 0.0,
+    "context_precision": 3.3333333333333326,
+    "primary_recall": 3.3333333333333326,
+    "primary_f1": 3.3333333333333326,
+    "ndcg_at_5": 2.179106557972821,
+    "candidate_recall": 0.0,
+    "forbidden_rate": 0.0
+  },
+  "ndcg_absolute_delta": 0.021791065579728208,
+  "paired_selector_effects": {
+    "selector_cases": 8,
+    "paired_changes": {
+      "top1_gold_accuracy": {
+        "online_value_increased": 3,
+        "online_value_decreased": 1,
+        "unchanged": 56
+      },
+      "top2_gold_accuracy": {
+        "online_value_increased": 1,
+        "online_value_decreased": 1,
+        "unchanged": 58
+      },
+      "context_precision": {
+        "online_value_increased": 2,
+        "online_value_decreased": 0,
+        "unchanged": 58
+      },
+      "primary_recall": {
+        "online_value_increased": 2,
+        "online_value_decreased": 0,
+        "unchanged": 58
+      },
+      "forbidden_rate": {
+        "online_value_increased": 0,
+        "online_value_decreased": 0,
+        "unchanged": 60
+      }
+    },
+    "metric_changes_outside_selector_cases": 0
+  },
+  "observed_failure_stages_not_root_cause_claims": {
+    "online": {
+      "execution_error_classes": {},
+      "candidate_pool_miss": 10,
+      "candidate_present_but_top1_miss": 10,
+      "top1_hit_but_primary_recall_zero": 1,
+      "forbidden_primary_selected": 1,
+      "semantic_failure_or_degradation": 0
+    },
+    "offline": {
+      "execution_error_classes": {},
+      "candidate_pool_miss": 10,
+      "candidate_present_but_top1_miss": 12,
+      "top1_hit_but_primary_recall_zero": 2,
+      "forbidden_primary_selected": 1,
+      "semantic_failure_or_degradation": 0
+    }
+  },
+  "gold_structure_checks": {
+    "sealed-authoring-40": {
+      "cases": 40,
+      "cases_with_acceptable": 0,
+      "cases_with_forbidden": 0,
+      "cases_with_missing_expected_ids": 0,
+      "cases_with_inactive_expected_ids": 0,
+      "cases_with_wrong_book_expected_ids": 0
+    },
+    "hard-negative-authoring-20": {
+      "cases": 20,
+      "cases_with_acceptable": 0,
+      "cases_with_forbidden": 20,
+      "cases_with_missing_expected_ids": 0,
+      "cases_with_inactive_expected_ids": 0,
+      "cases_with_wrong_book_expected_ids": 0
+    }
+  },
+  "token_accounting": {
+    "embedding_prompt_tokens_reported": 6039,
+    "selector_token_usage_reported": null,
+    "actual_billed_cost_recorded": false
+  },
+  "remote_http_requests_total": 58,
+  "original_database_unchanged_by_sandbox_evaluation": true,
+  "original_git_status_unchanged_by_sandbox_evaluation": true,
+  "review_metadata_reconciliation": {
+    "recorded_at_utc": "2026-11-29T18:10:32.896797+00:00",
+    "freeze_kind": "Retrospective author-review metadata correction and freeze; not pre-run preregistration.",
+    "pre_run_preregistration_file_fabricated": false,
+    "actual_corpus_sha256": "e0c8cd1f3714d38cc6a3370731627aca1dcf8912859c99e306fe69c2f91728ce",
+    "datasets": {
+      "sealed-authoring-40": {
+        "case_count": 40,
+        "dataset_status": "frozen",
+        "case_review_status": "approved",
+        "with_review_notes": 40,
+        "gold_sha256_before_review_metadata_correction": "44e0899a74f79720f710e785f370c813d8cf1b06f5b2fe83c7317315c229bbaf",
+        "gold_sha256_after_review_metadata_freeze": "3b879e2da3f72938772a3096d2052dae5f2953129193f8b471a6219c34a1a550",
+        "score_affecting_fields_unchanged": true,
+        "overlap_with_54_dev": {
+          "unique_relevant_object_ids_shared_with_54_dev": 0,
+          "cases_sharing_a_relevant_object_with_54_dev": 0,
+          "exact_normalized_query_overlap_with_54_dev": 0
+        }
+      },
+      "hard-negative-authoring-20": {
+        "case_count": 20,
+        "dataset_status": "frozen",
+        "case_review_status": "approved",
+        "with_review_notes": 20,
+        "gold_sha256_before_review_metadata_correction": "d1add81c1b3cd8bc66373d0633d097e5b6edfb386241d1162926568513bf2766",
+        "gold_sha256_after_review_metadata_freeze": "1b6f3edb09ec606319076a36aade02e01902633b21d981987a12a997696b0d7b",
+        "score_affecting_fields_unchanged": true,
+        "overlap_with_54_dev": {
+          "unique_relevant_object_ids_shared_with_54_dev": 0,
+          "cases_sharing_a_relevant_object_with_54_dev": 0,
+          "exact_normalized_query_overlap_with_54_dev": 0
+        }
+      }
+    },
+    "score_affecting_fields_unchanged": true,
+    "historical_runs_traces_and_other_datasets_unchanged": true
+  },
+  "artifact_retention": {
+    "aggregate_results_retained": true,
+    "private_runtime_database_and_new_query_vectors_retained": false,
+    "anonymous_per_case_telemetry_included_in_this_public_receipt": false
+  },
+  "privacy": {
+    "aggregate_only": true,
+    "private_question_text_included": false,
+    "textbook_passages_included": false,
+    "per_case_rows_included": false,
+    "object_or_dataset_ids_included": false,
+    "api_keys_included": false,
+    "local_machine_paths_included": false
+  }
+}
